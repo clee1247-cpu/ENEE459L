@@ -150,17 +150,68 @@ def rms_skew_ms(hop_ms: float, frame_ms_: float) -> float:
 
 
 def quantisation_floor(hop_ms: float, frame_ms_: float) -> dict[str, Any]:
-    pass
+    hop = _positive(hop_ms, "hop_ms")
+    frame = _positive(frame_ms_, "frame_ms")
+    variance_total = hop * hop + frame * frame
+    worst_case = worst_case_skew_ms(hop, frame)
+    rms = rms_skew_ms(hop, frame)
+    dominant = "hop" if hop >= frame else "frame"
+    dominant_width = hop if dominant == "hop" else frame
+    return {
+        "worst_case_ms": worst_case,
+        "rms_ms": rms,
+        "ratio": worst_case / rms,
+        "dominant": dominant,
+        "dominant_share": dominant_width * dominant_width / variance_total,
+    }
 
 
 def stamp_triple(capture_s: float, available_s: float,
                  decided_s: float) -> dict[str, float]:
-    pass
+    capture = _finite(capture_s, "capture_s")
+    available = _finite(available_s, "available_s")
+    decided = _finite(decided_s, "decided_s")
+    if available < capture:
+        raise ClockError(
+            f"available_s is {available} and capture_s is {capture}. "
+            "The item became available before it was captured."
+        )
+    if decided < available:
+        raise ClockError(
+            f"decided_s is {decided} and available_s is {available}. "
+            "The decision happened before the item was available."
+        )
+    return {
+        "capture_s": capture,
+        "available_s": available,
+        "decided_s": decided,
+        "to_available_ms": (available - capture) * MS_PER_S,
+        "to_decided_ms": (decided - available) * MS_PER_S,
+        "total_ms": (decided - capture) * MS_PER_S,
+    }
 
 
 def clock_agreement_ms(readings_a: Sequence[float],
                        readings_b: Sequence[float]) -> float:
-    pass
+    if (isinstance(readings_a, (str, bytes))
+            or isinstance(readings_b, (str, bytes))):
+        raise ClockError("Clock readings must be sequences of numeric values.")
+    try:
+        count_a = len(readings_a)
+        count_b = len(readings_b)
+    except TypeError as exc:
+        raise ClockError("Clock readings must be sized sequences.") from exc
+    if count_a == 0 or count_b == 0:
+        raise ClockError("Clock readings must not be empty.")
+    if count_a != count_b:
+        raise ClockError(
+            f"Clock reading lists have different lengths: {count_a} and {count_b}."
+        )
+    differences = [
+        abs(_finite(a, f"readings_a[{i}]") - _finite(b, f"readings_b[{i}]"))
+        for i, (a, b) in enumerate(zip(readings_a, readings_b))
+    ]
+    return max(differences) * MS_PER_S
 
 
 def queue_ms(capture_s: float, available_s: float) -> float:

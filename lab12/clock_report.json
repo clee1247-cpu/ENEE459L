@@ -1,22 +1,22 @@
 {
   "wav_metadata": {
-    "audio_file": "test_voice.wav",
+    "audio_file": "lab12/recording.wav",
     "channels": 1,
     "sample_width_bytes": 2,
-    "nominal_hz": 44100.0,
-    "sample_frames": 441000,
-    "nominal_duration_s": 10.0
+    "nominal_hz": 16000.0,
+    "sample_frames": 273749,
+    "nominal_duration_s": 17.1093125
   },
   "clock_drift": {
-    "elapsed_wall_s": 9.995,
-    "actual_hz": 44122.06103051526,
-    "ppm": 500.2501250625535,
-    "seconds_per_hour": 1.8009004502251924,
+    "elapsed_wall_s": 17.1093125,
+    "actual_hz": 15999.999999999998,
+    "ppm": -1.1368683772161603e-10,
+    "seconds_per_hour": -4.092726157978177e-13,
     "session_minutes": 110.0,
-    "session_drift_s": 3.3016508254128527,
-    "session_surplus_samples": 145602.8014007068,
+    "session_drift_s": -7.503331289626659e-13,
+    "session_surplus_samples": -1.2005330063402653e-08,
     "budget_s": 0.25,
-    "minutes_to_exhaust_budget": 8.329166666666298
+    "minutes_to_exhaust_budget": 36650387592533.336
   },
   "quantisation_floor": {
     "fps": 30.0,
